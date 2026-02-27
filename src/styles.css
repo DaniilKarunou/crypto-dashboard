@@ -1,1 +1,107 @@
-/* You can add global styles to this file, and also import other style files */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+  }
+
+  * {
+    @apply transition-colors duration-200;
+  }
+
+  :focus-visible {
+    outline: 0;
+    @apply ring-2 ring-indigo-500/70 ring-offset-2 ring-offset-slate-50 dark:ring-offset-slate-950;
+  }
+
+  ::selection {
+    @apply bg-indigo-500/20;
+  }
+}
+
+@layer utilities {
+  @keyframes fadeSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .animate-fade-slide-in {
+    animation: fadeSlideIn 160ms ease-out both;
+  }
+
+  .transition-transform-200 {
+    transition-property: transform;
+    transition-duration: 200ms;
+  }
+
+  .hover-lift {
+    transform: translateY(0);
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-1px);
+  }
+
+  .press-down:active {
+    transform: translateY(0);
+  }
+
+  @keyframes svgDraw {
+    from {
+      stroke-dashoffset: var(--svg-dash, 600);
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes svgPulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0.85;
+    }
+    50% {
+      transform: scale(1.12);
+      opacity: 1;
+    }
+  }
+
+  .svg-draw {
+    stroke-dasharray: var(--svg-dash, 600);
+    stroke-dashoffset: var(--svg-dash, 600);
+    animation: svgDraw 900ms ease-out forwards;
+  }
+
+  .svg-pulse {
+    transform-origin: center;
+    animation: svgPulse 1200ms ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svg-draw,
+    .svg-pulse {
+      animation: none;
+    }
+  }
+}

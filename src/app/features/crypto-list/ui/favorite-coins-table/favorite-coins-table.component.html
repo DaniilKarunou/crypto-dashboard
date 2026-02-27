@@ -1,0 +1,81 @@
+<div class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
+  <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+    <thead class="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900/40">
+      @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
+        <tr>
+          @for (header of headerGroup.headers; track header.id) {
+            <th class="px-4 py-3 text-left">
+              <button
+                type="button"
+                class="flex w-full items-center gap-2 text-xs font-semibold uppercase tracking-wide
+                  text-slate-600 dark:text-slate-300"
+                [class.cursor-pointer]="header.column.getCanSort()"
+                (click)="toggleSort(header.column.id)"
+              >
+                <span>{{ headerLabel(header.column.columnDef.header) | t | async }}</span>
+
+                @if (header.column.getIsSorted() === 'asc') {
+                  <span class="text-slate-400">▲</span>
+                }
+                @if (header.column.getIsSorted() === 'desc') {
+                  <span class="text-slate-400">▼</span>
+                }
+              </button>
+            </th>
+          }
+          <th class="px-4 py-3"></th>
+        </tr>
+      }
+    </thead>
+
+    <tbody class="divide-y divide-slate-100 bg-white dark:divide-slate-900 dark:bg-slate-950">
+      @for (row of table.getPaginationRowModel().rows; track row.id) {
+        <tr class="hover:bg-slate-50 active:bg-slate-100 dark:hover:bg-slate-900/30 dark:active:bg-slate-900/50">
+          @for (cell of row.getVisibleCells(); track cell.id) {
+            <td class="px-4 py-3 text-sm text-slate-900 dark:text-slate-100">
+              @switch (cell.column.id) {
+                @case ('symbol') {
+                  <div class="min-w-0">
+                    <a class="font-semibold text-slate-900 hover:underline dark:text-slate-100" [routerLink]="['/coin', row.original.id]" (keydown.enter)="navigateToCoin(row.original.id)" (keydown.space)="navigateToCoin(row.original.id)">
+                      {{ row.original.symbol }}
+                    </a>
+                    <div class="mt-0.5 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 sm:hidden">
+                      <span>{{ formatUsd(row.original.priceUsd) }}</span>
+                      <span class="h-1 w-1 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+                      <span [class]="percentColorClass(row.original.change1hPercent)">
+                        {{ formatPercent(row.original.change1hPercent) }}
+                      </span>
+                    </div>
+                  </div>
+                }
+                @case ('priceUsd') {
+                  <span class="hidden sm:inline">{{ formatUsd(row.original.priceUsd) }}</span>
+                }
+                @case ('change1hPercent') {
+                  <span class="hidden sm:inline" [class]="percentColorClass(row.original.change1hPercent)">
+                    {{ formatPercent(row.original.change1hPercent) }}
+                  </span>
+                }
+              }
+            </td>
+          }
+          <td class="px-4 py-3 text-right">
+            <button
+              type="button"
+              class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+              (click)="removeClicked(row.original.id)"
+            >
+              {{ 'list.remove' | t | async }}
+            </button>
+          </td>
+        </tr>
+      }
+
+      @if (rows.length === 0) {
+        <tr>
+          <td class="px-4 py-10 text-center text-sm text-slate-600 dark:text-slate-300" colspan="4">{{ 'list.empty' | t | async }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,190 @@
+<section class="space-y-8">
+  <!-- Hero Panel -->
+  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
+    <div class="grid gap-6 p-6 md:grid-cols-2 md:items-center">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">{{ 'list.hero.title' | t | async }}</h1>
+        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{{ 'list.hero.subtitle' | t | async }}</p>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <a
+            routerLink="/search"
+            class="hover-lift press-down transition-transform-200 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+          >
+            {{ 'list.cta.search' | t | async }}
+          </a>
+          <a
+            routerLink="/markets"
+            class="hover-lift press-down transition-transform-200 rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+          >
+            {{ 'list.cta.markets' | t | async }}
+          </a>
+          <button
+            type="button"
+            class="hover-lift press-down transition-transform-200 rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+            (click)="refresh()"
+          >
+            {{ 'list.refresh' | t | async }}
+          </button>
+        </div>
+      </div>
+
+      <div class="relative">
+        <div class="absolute -inset-6 bg-gradient-to-br from-indigo-500/10 via-sky-500/10 to-emerald-500/10 blur-2xl"></div>
+        <div class="hover-lift transition-transform-200 relative rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+          <svg viewBox="0 0 600 220" class="h-40 w-full" aria-hidden="true">
+            <defs>
+              <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#4f46e5" stop-opacity="0.35" />
+                <stop offset="0.5" stop-color="#0ea5e9" stop-opacity="0.25" />
+                <stop offset="1" stop-color="#10b981" stop-opacity="0.25" />
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="600" height="220" rx="16" fill="url(#g)" />
+            <path
+              d="M40 160 C90 120, 120 190, 170 145 C215 105, 250 165, 295 120 C330 86, 370 146, 410 110 C450 75, 495 125, 560 70"
+              fill="none"
+              stroke="#4f46e5"
+              stroke-opacity="0.6"
+              stroke-width="4"
+              class="svg-draw"
+              style="--svg-dash: 720"
+            />
+            <path
+              d="M40 170 C95 135, 120 200, 170 155 C220 115, 250 175, 295 130 C335 95, 370 155, 410 120 C450 85, 500 135, 560 85"
+              fill="none"
+              stroke="#0ea5e9"
+              stroke-opacity="0.55"
+              stroke-width="3"
+              class="svg-draw"
+              style="--svg-dash: 680; animation-delay: 120ms"
+            />
+            <circle cx="560" cy="70" r="7" fill="#10b981" fill-opacity="0.8" class="svg-pulse" />
+          </svg>
+          <div class="mt-2 text-xs text-slate-500 dark:text-slate-400">{{ 'list.subtitle' | t | async }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Panel - osobna sekcja -->
+  @if (stats$ | async; as stats) {
+    <div class="space-y-3">
+      <div class="flex items-center gap-2">
+        <div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
+        <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'list.stats.section_title' | t | async }}</span>
+        <div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
+      </div>
+      
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
+          <div class="absolute inset-x-0 top-0 h-1 bg-indigo-500"></div>
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'list.stat.favorites' | t | async }}</div>
+          <div class="mt-2 text-3xl font-bold text-slate-900 dark:text-slate-100">{{ stats.count }}</div>
+          <div class="mt-1 text-xs text-slate-400 dark:text-slate-500">{{ 'list.stat.favorites_desc' | t | async }}</div>
+        </div>
+        
+        <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
+          <div class="absolute inset-x-0 top-0 h-1" [class]="(stats?.avgChange ?? 0) >= 0 ? 'bg-emerald-500' : 'bg-rose-500'"></div>
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'list.stat.avg_change' | t | async }}</div>
+          <div class="mt-2 text-3xl font-bold" [class]="percentColorClass(stats.avgChange)">
+            {{ formatPercent(stats.avgChange) }}
+          </div>
+          <div class="mt-1 text-xs text-slate-400 dark:text-slate-500">{{ 'list.stat.avg_change_desc' | t | async }}</div>
+        </div>
+        
+        <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
+          <div class="absolute inset-x-0 top-0 h-1 bg-amber-500"></div>
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'list.stat.top_mover' | t | async }}</div>
+          <div class="mt-2 text-xl font-bold text-slate-900 dark:text-slate-100">
+            @if (stats.topMover) {
+              {{ stats.topMover.symbol }}
+            } @else {
+              —
+            }
+          </div>
+          @if (stats.topMover) {
+            <div class="mt-1 text-sm font-semibold" [class]="percentColorClass(stats.topMover.change1hPercent)">
+              {{ formatPercent(stats.topMover.change1hPercent) }}
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Table Section - osobna sekcja z nagłówkiem -->
+  @if (rows$ | async; as rows) {
+    @if (rows.length === 0) {
+      <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+        <div class="flex flex-col items-center gap-4 text-center">
+          <div class="rounded-full bg-slate-100 p-4 dark:bg-slate-800">
+            <svg class="h-8 w-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'list.empty.title' | t | async }}</div>
+            <div class="mt-1 text-sm text-slate-600 dark:text-slate-300">{{ 'list.empty.subtitle' | t | async }}</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a
+              routerLink="/search"
+              class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+            >
+              {{ 'list.cta.search' | t | async }}
+            </a>
+            <a
+              routerLink="/markets"
+              class="rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+            >
+              {{ 'list.cta.markets' | t | async }}
+            </a>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ 'list.table_title' | t | async }}</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">{{ 'list.table_subtitle' | t | async }}</p>
+          </div>
+          <div class="text-sm text-slate-500 dark:text-slate-400">
+            {{ rows.length }} 
+            @if (rows.length === 1) {
+              {{ 'list.item_single' | t | async }}
+            } @else {
+              {{ 'list.item_plural' | t | async }}
+            }
+          </div>
+        </div>
+        
+        @if (sorting$ | async; as sorting) {
+          @if (pagination$ | async; as pagination) {
+            <app-favorite-coins-table
+              [rows]="rows"
+              [sorting]="sorting"
+              [pagination]="pagination"
+              (sortingChange)="setSorting($event)"
+              (paginationChange)="setPagination($event)"
+              (remove)="remove($event)"
+            />
+
+            @if (pageCount$ | async; as pageCount) {
+              @if (pageCount > 1) {
+                <div class="mt-4">
+                  <app-list-pagination-controls
+                    [pageIndex]="pagination.pageIndex"
+                    [pageCount]="pageCount"
+                    (pageIndexChange)="setPageIndex($event)"
+                  />
+                </div>
+              }
+            }
+          }
+        }
+      </div>
+    }
+  }
+</section>

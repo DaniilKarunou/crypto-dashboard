@@ -1,0 +1,15 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <!-- Coin background -->
+  <circle cx="64" cy="64" r="60" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="4"/>
+
+  <!-- Dashboard bars -->
+  <rect x="44" y="68" width="10" height="20" rx="3" fill="#4ADE80"/>
+  <rect x="60" y="56" width="10" height="32" rx="3" fill="#60A5FA"/>
+  <rect x="76" y="44" width="10" height="44" rx="3" fill="#C084FC"/>
+
+  <!-- Trend line -->
+  <path d="M42 74 Q58 58 74 64 T90 44" stroke="#34D399" stroke-width="4" stroke-linecap="round" fill="none"/>
+
+  <!-- Endpoint -->
+  <circle cx="90" cy="44" r="4" fill="#4ADE80"/>
+</svg>

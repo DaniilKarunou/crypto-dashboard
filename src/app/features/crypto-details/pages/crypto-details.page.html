@@ -1,0 +1,119 @@
+<section class="space-y-6">
+  <a routerLink="/" class="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100">
+    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    {{ 'details.back' | t | async }}
+  </a>
+
+  @if (header$ | async; as header) {
+    @if (header; as h) {
+      <!-- Header z obrazkiem -->
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex items-center gap-4">
+          @if (h.image) {
+            <img [ngSrc]="h.image" width="64" height="64" [alt]="h.name" class="h-16 w-16 rounded-full bg-slate-100 dark:bg-slate-800" />
+          }
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-2xl font-bold tracking-tight">{{ header.name }}</h1>
+              <span class="rounded-full bg-slate-100 px-2 py-0.5 text-sm font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ header.symbol }}</span>
+              @if (header.marketCapRank) {
+                <span class="rounded-full bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">#{{ header.marketCapRank }}</span>
+              }
+            </div>
+            <p class="mt-1 text-3xl font-bold text-slate-900 dark:text-slate-100">{{ formatUsd(header.priceUsd) }}</p>
+          </div>
+        </div>
+
+        @if (timeframe$ | async; as timeframe) {
+          <app-timeframe-switch
+            [options]="timeframeOptions"
+            [selected]="timeframe"
+            (selectedChange)="setTimeframe($event)"
+          />
+        }
+      </div>
+
+      <!-- Zmiany procentowe -->
+      <div class="grid gap-3 sm:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'details.change.1h' | t | async }}</div>
+          <div class="mt-1 text-lg font-semibold" [class]="percentColorClass(header.change1hPercent)">
+            {{ formatPercent(header.change1hPercent) }}
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'details.change.24h' | t | async }}</div>
+          <div class="mt-1 text-lg font-semibold" [class]="percentColorClass(header.change24hPercent)">
+            {{ formatPercent(header.change24hPercent) }}
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'details.change.7d' | t | async }}</div>
+          <div class="mt-1 text-lg font-semibold" [class]="percentColorClass(header.change7dPercent)">
+            {{ formatPercent(header.change7dPercent) }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Wykres -->
+      @if (chartVm$ | async; as chartVm) {
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+          <div class="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">{{ 'details.chart.title' | t | async }}</div>
+          <div class="h-72">
+            <canvas baseChart type="line" [data]="chartVm.data" [options]="chartVm.options"></canvas>
+          </div>
+        </div>
+      }
+
+      <!-- Dodatkowe statystyki -->
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'details.stats.marketCap' | t | async }}</div>
+          <div class="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {{ header.marketCap ? formatCompactUsd(header.marketCap) : '—' }}
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'details.stats.volume' | t | async }}</div>
+          <div class="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {{ header.totalVolume ? formatCompactUsd(header.totalVolume) : '—' }}
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'details.stats.high24h' | t | async }}</div>
+          <div class="mt-1 text-lg font-semibold text-emerald-600 dark:text-emerald-400">
+            {{ header.high24h ? formatCompactUsd(header.high24h) : '—' }}
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'details.stats.low24h' | t | async }}</div>
+          <div class="mt-1 text-lg font-semibold text-rose-600 dark:text-rose-400">
+            {{ header.low24h ? formatCompactUsd(header.low24h) : '—' }}
+          </div>
+        </div>
+      </div>
+
+      <!-- ATH / ATL -->
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-amber-50 to-white p-4 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
+          <div class="flex items-center gap-2">
+            <svg class="h-5 w-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'details.stats.ath' | t | async }}</div>
+          </div>
+          <div class="mt-1 text-xl font-bold text-slate-900 dark:text-slate-100">
+            {{ header.ath ? formatCompactUsd(header.ath) : '—' }}
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4 shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
+          <div class="flex items-center gap-2">
+            <svg class="h-5 w-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+            <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ 'details.stats.atl' | t | async }}</div>
+          </div>
+          <div class="mt-1 text-xl font-bold text-slate-900 dark:text-slate-100">
+            {{ header.atl ? formatCompactUsd(header.atl) : '—' }}
+          </div>
+        </div>
+      </div>
+    }
+  }
+</section>

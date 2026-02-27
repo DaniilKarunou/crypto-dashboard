@@ -1,0 +1,73 @@
+<div class="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-950 sm:flex-row sm:items-center sm:justify-between">
+  <div class="text-sm text-slate-600 dark:text-slate-300">
+    <div class="font-semibold text-slate-900 dark:text-slate-200">{{ 'pagination.page' | t | async }} {{ pageIndex + 1 }} / {{ pageCount }}</div>
+    <div class="text-slate-500 dark:text-slate-400">{{ rangeLabel() }}</div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <label class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+      <span class="text-slate-500 dark:text-slate-400">{{ 'pagination.pagesize' | t | async }}</span>
+      <select
+        class="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+        [value]="pageSize"
+        (change)="setPageSize($any($event.target).value)"
+      >
+        @for (size of pageSizeOptions; track size) {
+          <option [value]="size">{{ size }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+        [disabled]="!canPrev()"
+        (click)="first()"
+      >
+        {{ 'pagination.first' | t | async }}
+      </button>
+      <button
+        type="button"
+        class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+        [disabled]="!canPrev()"
+        (click)="prev()"
+      >
+        {{ 'pagination.prev' | t | async }}
+      </button>
+      <button
+        type="button"
+        class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+        [disabled]="!canNext()"
+        (click)="next()"
+      >
+        {{ 'pagination.next' | t | async }}
+      </button>
+      <button
+        type="button"
+        class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+        [disabled]="!canNext()"
+        (click)="last()"
+      >
+        {{ 'pagination.last' | t | async }}
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <input
+        class="w-20 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+        inputmode="numeric"
+        [placeholder]="'pagination.page_placeholder' | t | async"
+        (input)="setPageInput($any($event.target).value)"
+        (keydown.enter)="jump()"
+      />
+      <button
+        type="button"
+        class="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+        (click)="jump()"
+      >
+        {{ 'pagination.go' | t | async }}
+      </button>
+    </div>
+  </div>
+</div>
