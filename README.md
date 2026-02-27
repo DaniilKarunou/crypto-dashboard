@@ -1,59 +1,114 @@
 # CryptoDashboard
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.1.
+A lightweight crypto dashboard built with Angular 19, powered by the CoinGecko API.
 
-## Development server
+## Demo
 
-To start a local development server, run:
+GitHub Pages:
 
-```bash
-ng serve
-```
+https://daniilkarunou.github.io/crypto-dashboard/
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Features
 
-## Code scaffolding
+- **Watchlist (Favorites)**
+  - Add/remove favorite coins
+  - Persisted in Local Storage
+- **Markets browsing**
+  - Browse market list (paged)
+  - Filter by category
+- **Coin details**
+  - Header (price, rank, highs/lows)
+  - Price chart by timeframe
+- **Search**
+  - Search for coins
+  - Trending coins when query is empty
+- **i18n**
+  - Translations loaded from `assets/i18n/*.json`
+  - Languages: English / Polish
+- **Performance & UX**
+  - `NgOptimizedImage` (`ngSrc`) for images
+  - Standalone components + OnPush change detection
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Tech Stack
 
-```bash
-ng generate component component-name
-```
+- Angular 19 (standalone)
+- RxJS
+- TailwindCSS
+- Chart.js + ng2-charts
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Getting started (local)
 
-```bash
-ng generate --help
-```
+Prerequisites:
 
-## Building
+- Node.js 20+
+- npm
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+Install dependencies:
 
 ```bash
-ng e2e
+npm ci
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Start dev server (uses `proxy.conf.json`):
 
-## Additional Resources
+```bash
+npm run start
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Open:
+
+- http://localhost:4200/
+
+## Build
+
+```bash
+npm run build
+```
+
+Output:
+
+- `dist/crypto-dashboard`
+
+## Run with Docker
+
+This repo contains a multi-stage `Dockerfile` that builds the Angular app and serves it via NGINX.
+
+Build image:
+
+```bash
+docker build -t crypto-dashboard:latest .
+```
+
+Run container:
+
+```bash
+docker run --rm -p 8080:80 crypto-dashboard:latest
+```
+
+Open:
+
+- http://localhost:8080/
+
+## CI/CD
+
+CI/CD is implemented via GitHub Actions in:
+
+- `.github/workflows/deploy-gh-pages.yml`
+
+The workflow runs on:
+
+- Pushes to `main`
+- Manual trigger (`workflow_dispatch`)
+
+What it does:
+
+- **Build job**
+  - Checkout repository
+  - Setup Node.js 20 + npm cache
+  - Install dependencies: `npm ci`
+  - Build production bundle with correct GitHub Pages base href:
+    - `npm run build -- --configuration production --base-href "/<repo-name>/"`
+  - Create SPA fallback by copying `index.html` to `404.html`
+  - Upload `dist/crypto-dashboard/browser` as a Pages artifact
+- **Deploy job**
+  - Deploy artifact to GitHub Pages using `actions/deploy-pages`
